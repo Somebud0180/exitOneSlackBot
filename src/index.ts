@@ -76,6 +76,11 @@ app.command("/delete-last-message", async ({ command, ack, client }) => {
 	// Acknowledge command request
 	await ack();
 
+	if (command.user_id !== process.env.PERMITTED_USER_ID) {
+		app.logger.error("Operation not permitted. Boop.");
+		return;
+	}
+
 	const botIdentity = await client.auth.test();
 	if (!botIdentity.user_id && !botIdentity.bot_id) {
 		app.logger.error(
