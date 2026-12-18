@@ -44,16 +44,19 @@ function getRandomFact(): string {
         await say(`Hai <${command.text}>! Welcome to the channel :hyper-dino-wave: ^w^`)
     });
 
-    app.command('/random-fact', async ({ command, ack, say, client }) => {
+    app.command('/random-fact', async ({ ack, say, client }) => {
         // Acknowledge command request
         await ack();
         
-        const message = await say(`${getRandomFact()}`)
+        const message = await say(getRandomFact());
+        if (!message.channel || !message.ts) {
+            app.logger.error('exitOne did not send a fact! Or Slack did not return a message or timestamp.');
+        }
 
         await client.reactions.add({
-            name: ':wp-idea:',
-            timestamp: 'message.ts',
-            channel: process.env.CHANNEL_ID ?? 'C0ACV4W619S',
+            name: 'wp-idea',
+            timestamp: message.ts,
+            channel: message.channel,
         });
     });
 
