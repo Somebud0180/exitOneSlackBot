@@ -9,11 +9,16 @@ const app =  new App({
 });
 
 const facts: readonly string[] = [
-        "Did you know Krash :ms-shark: can't swim?",
-        "exitOne was *not* designed in California.",
-        "Cats meow!",
-        "Somebud probably refers to the different characters he has...",
-        "Boop! :dino_dressed_like_robot_for_halloween: Protogens are part biological, part machine. (I think...)"
+        "Did you know? Krash :ms-shark: can't swim!",
+        "Did you know? exitOne was *not* designed in California.",
+        "Did you know? Cats meow!",
+        "Did you know? Somebud probably refers to the different characters he has...",
+        "Boop! (Did you know?) :dino_dressed_like_robot_for_halloween: Protogens are part biological, part machine. (I think...)",
+        "Did you know? exitOne was Somebud's first official sona!",
+        "Did you know? These facts are a bit self-centered.",
+        "Did you know? Somebud is so dedicated to the name he has @Somebud0180 (or @Somebud) as his handle almost everywhere!",
+        "Did you know? I am not an AI. But I might be an actual idi-",
+        "Did you know? Me neither."
     ];
 
 function getRandomFact(): string {
@@ -21,7 +26,7 @@ function getRandomFact(): string {
     let max = Math.floor(facts.length - 1)
     let rand = Math.floor(Math.random() * (max - min + 1)) + min;
 
-    
+
     return facts[rand]!;
 }
 
@@ -39,11 +44,17 @@ function getRandomFact(): string {
         await say(`Hai <${command.text}>! Welcome to the channel :hyper-dino-wave: ^w^`)
     });
 
-    app.command('/random-fact', async ({ command, ack, say }) => {
+    app.command('/random-fact', async ({ command, ack, say, client }) => {
         // Acknowledge command request
         await ack();
         
-        await say(`${getRandomFact()}`)
+        const message = await say(`${getRandomFact()}`)
+
+        await client.reactions.add({
+            name: ':wp-idea:',
+            timestamp: 'message.ts',
+            channel: process.env.CHANNEL_ID ?? 'C0ACV4W619S',
+        });
     });
 
     await app.start(process.env.PORT || 3000);
