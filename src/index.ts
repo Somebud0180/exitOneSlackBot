@@ -9,6 +9,19 @@ const app =  new App({
 });
 
 (async () => {
+    app.event("member_joined_channel", async ({ event, say }) => {
+        if (event.channel === process.env.CHANNEL_ID) {
+            await say(`Hai <@${event.user}>! Welcome to the channel :hyper-dino-wave: ^w^`)
+        }
+    });
+
+    app.command('/greet', async ({ command, ack, say }) => {
+        // Acknowledge command request
+        await ack();
+
+        await say(`Hai <${command.text}>! Welcome to the channel :hyper-dino-wave: ^w^`)
+    });
+
     await app.start(process.env.PORT || 3000);
 
     app.logger.info('exitOne The Bot is running!');
