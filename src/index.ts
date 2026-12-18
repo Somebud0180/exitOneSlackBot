@@ -51,12 +51,50 @@ function getRandomFact(): string {
         const message = await say(getRandomFact());
         if (!message.channel || !message.ts) {
             app.logger.error('exitOne did not send a fact! Or Slack did not return a message or timestamp.');
+            return;
         }
 
         await client.reactions.add({
             name: 'wp-idea',
             timestamp: message.ts,
             channel: message.channel,
+        });
+    });
+
+    app.command('/delete-last-message', async ({ command, ack, client }) => {
+        // Acknowledge command request
+        await ack();
+
+        const botIdentity = await client.auth.test();
+        if (!botIdentity.user_id && !botIdentity.bot_id) {
+            app.logger.error('Slack did not return the bot identity; cannot find the bot message to delete.');
+            return;
+        }
+
+        let cursor: string | undefined;
+        let lastChat;
+        do {
+            const chatHistory = await client.conversations.history({
+                channel: command.channel_id,
+                limit: 100,
+                ...(cursor ? { cursor } : {}),
+            });
+
+            lastChat = chatHistory.messages?.find((message) =>
+                (botIdentity.user_id && message.user === botIdentity.user_id) ||
+                (botIdentity.bot_id && message.bot_id === botIdentity.bot_id)
+            );
+            cursor = chatHistory.response_metadata?.next_cursor || undefined;
+        } while (!lastChat?.ts && cursor);
+
+        if (!lastChat?.ts) {
+            app.logger.error('exitOne did not find a message to delete! Or Slack did not return a message or timestamp.');
+            return;
+        }
+
+        await client.chat.delete({
+            channel: command.channel_id,
+            ts: lastChat.ts,
         });
     });
 
