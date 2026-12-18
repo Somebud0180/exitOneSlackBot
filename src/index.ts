@@ -46,6 +46,8 @@ app.command("/greet", async ({ command, ack, say }) => {
 	// Acknowledge command request
 	await ack();
 
+	const user_id = command.text === "" ? command.text : command.user_id;
+
 	await say(
 		`Hai <${command.text}>! Welcome to the channel :hyper-dino-wave: ^w^`,
 	);
