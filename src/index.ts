@@ -48,9 +48,7 @@ app.command("/greet", async ({ command, ack, say }) => {
 
 	const user_id = command.text === "" ? command.text : command.user_id;
 
-	await say(
-		`Hai <${command.text}>! Welcome to the channel :hyper-dino-wave: ^w^`,
-	);
+	await say(`Hai <${user_id}>! Welcome to the channel :hyper-dino-wave: ^w^`);
 });
 
 app.command("/random-fact", async ({ ack, say, client }) => {
